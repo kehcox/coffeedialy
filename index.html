@@ -1,0 +1,756 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brown-50:#FDF6F0;--brown-100:#F5E6D3;--brown-200:#E8C9A0;
+  --brown-400:#C4956A;--brown-600:#8B5E3C;--brown-800:#5C3317;--brown-900:#3B1F0A;
+  --latte:#E8D5B7;--teal:#1D9E75;
+  --r:12px;--r-sm:8px;--r-pill:20px;
+}
+body{font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;background:var(--color-background-tertiary);color:var(--color-text-primary);min-height:100vh}
+.app{max-width:430px;margin:0 auto;background:var(--color-background-primary);min-height:100vh;display:flex;flex-direction:column;position:relative}
+.nav{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 16px 10px;position:sticky;top:0;z-index:100}
+.nav-title{font-size:22px;font-weight:600;color:var(--color-text-primary)}
+.nav-sub{font-size:13px;color:var(--color-text-secondary);margin-top:1px}
+.nav-row{display:flex;align-items:flex-start;justify-content:space-between}
+.nav-btns{display:flex;gap:8px;margin-top:4px}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:20px;padding:4px;border-radius:var(--border-radius-md);transition:background 0.15s}
+.icon-btn:hover{background:var(--color-background-secondary)}
+.filter-bar{display:flex;gap:8px;padding:10px 16px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);overflow-x:auto;scrollbar-width:none}
+.filter-bar::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;gap:4px;padding:5px 12px;border-radius:var(--r-pill);border:1px solid var(--color-border-tertiary);background:var(--color-background-primary);font-size:13px;cursor:pointer;white-space:nowrap;transition:all 0.15s;color:var(--color-text-secondary)}
+.chip.active{background:rgba(139,94,60,0.12);border-color:var(--brown-600);color:var(--brown-800);font-weight:500}
+.chip i{font-size:13px}
+.list{flex:1;overflow-y:auto;padding:8px 0}
+.record-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;transition:background 0.12s;position:relative}
+.record-row:hover{background:var(--color-background-secondary)}
+.thumb{width:60px;height:60px;border-radius:var(--r-sm);flex-shrink:0;position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.thumb-placeholder i{color:rgba(255,255,255,0.85);font-size:22px}
+.photo-count{position:absolute;bottom:3px;right:3px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;font-weight:600;padding:1px 4px;border-radius:4px}
+.record-info{flex:1;min-width:0}
+.record-top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.record-place{font-size:15px;font-weight:600;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.badge-drink-black{background:rgba(139,94,60,0.12);color:var(--brown-800)}
+.badge-drink-latte{background:rgba(232,213,183,0.4);color:var(--brown-600)}
+.badge-roast{font-size:11px;padding:2px 6px;border-radius:4px}
+.badge-process{background:rgba(29,158,117,0.1);color:#0F6E56;font-size:11px;padding:2px 6px;border-radius:4px}
+.record-mid{display:flex;align-items:center;gap:5px;margin-bottom:4px;flex-wrap:wrap}
+.record-bean{font-size:12px;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.record-bot{display:flex;align-items:center;justify-content:space-between}
+.stars{display:flex;gap:1px}
+.star{font-size:11px}
+.star.on{color:#F5A623}
+.star.off{color:var(--color-border-secondary)}
+.date-text{font-size:11px;color:var(--color-text-secondary)}
+.chevron{color:var(--color-border-secondary);font-size:14px;flex-shrink:0}
+.sort-bar{position:sticky;bottom:0;display:flex;justify-content:center;padding:8px;background:transparent;pointer-events:none}
+.sort-pill{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-secondary);background:rgba(var(--color-background-primary-rgb,255,255,255),0.85);backdrop-filter:blur(8px);padding:5px 12px;border-radius:var(--r-pill);border:0.5px solid var(--color-border-tertiary);pointer-events:auto}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px}
+.empty i{font-size:56px;color:var(--color-border-secondary)}
+.empty p{color:var(--color-text-secondary);font-size:15px;text-align:center}
+.empty small{color:var(--color-text-secondary);font-size:13px}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--color-background-primary);border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:92vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,16px)}
+.modal-handle{width:36px;height:4px;background:var(--color-border-secondary);border-radius:2px;margin:10px auto 0}
+.modal-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.modal-title{font-size:17px;font-weight:600}
+.modal-cancel{background:none;border:none;cursor:pointer;font-size:15px;color:var(--color-text-secondary);padding:4px 8px}
+.modal-save{background:none;border:none;cursor:pointer;font-size:15px;color:var(--brown-600);font-weight:600;padding:4px 8px}
+.form-section{padding:16px}
+.form-section+.form-section{border-top:0.5px solid var(--color-border-tertiary)}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.04em}
+.form-row{display:flex;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);gap:8px}
+.form-row:last-child{border-bottom:none}
+.form-label{font-size:15px;color:var(--color-text-secondary);flex-shrink:0;min-width:72px}
+.form-input{flex:1;background:none;border:none;font-size:15px;color:var(--color-text-primary);outline:none;font-family:inherit;text-align:right}
+.form-input::placeholder{color:var(--color-text-secondary)}
+.form-select{flex:1;background:none;border:none;font-size:15px;color:var(--color-text-primary);outline:none;font-family:inherit;text-align:right;appearance:none;cursor:pointer}
+.form-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle-switch{position:relative;width:48px;height:28px;cursor:pointer}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--color-border-secondary);border-radius:14px;transition:0.2s}
+.toggle-slider:before{content:'';position:absolute;width:24px;height:24px;left:2px;top:2px;background:#fff;border-radius:50%;transition:0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.toggle-switch input:checked+.toggle-slider{background:var(--latte)}
+.toggle-switch input:checked+.toggle-slider:before{transform:translateX(20px)}
+.roast-bar{display:flex;gap:3px;height:10px;border-radius:4px;overflow:hidden;margin-top:6px;cursor:pointer}
+.roast-seg{flex:1;transition:outline 0.1s}
+.roast-seg.selected{outline:2px solid var(--color-text-primary);outline-offset:1px;border-radius:2px}
+.photo-section{padding:12px 16px}
+.photo-picker-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border:1.5px dashed var(--color-border-secondary);border-radius:var(--r-sm);cursor:pointer;color:var(--color-text-secondary);font-size:14px;font-family:inherit;background:none;width:100%;transition:background 0.15s}
+.photo-picker-btn:hover{background:var(--color-background-secondary)}
+.photos-preview{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.photos-preview::-webkit-scrollbar{display:none}
+.photo-thumb{position:relative;flex-shrink:0;width:90px;height:90px;border-radius:var(--r-sm);overflow:hidden}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-remove{position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;padding:0}
+.status-footer{padding:6px 16px 0;min-height:20px}
+.status-msg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--brown-600)}
+.cafe-list{padding:0 16px}
+.cafe-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;transition:background 0.12s}
+.cafe-item:last-child{border-bottom:none}
+.cafe-item:hover{background:var(--color-background-secondary)}
+.cafe-name{font-size:15px;font-weight:500;flex:1}
+.cafe-addr{font-size:12px;color:var(--color-text-secondary)}
+.cafe-dist{font-size:12px;font-weight:500;color:var(--brown-600);background:rgba(139,94,60,0.1);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.star-interactive{display:flex;gap:4px}
+.star-btn{font-size:24px;background:none;border:none;cursor:pointer;padding:0;line-height:1}
+.detail-photos{position:relative;height:220px;overflow:hidden;border-radius:0}
+.detail-photo{width:100%;height:100%;object-fit:cover}
+.detail-header{padding:14px 16px;background:rgba(139,94,60,0.06);border-radius:0 0 var(--r) var(--r);margin:0 0 12px}
+.detail-bean{font-size:26px;font-weight:700;margin-bottom:8px}
+.detail-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.detail-section{margin:0 16px 12px;background:var(--color-background-secondary);border-radius:var(--r-sm);overflow:hidden}
+.detail-row{display:flex;align-items:flex-start;padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.detail-row:last-child{border-bottom:none}
+.detail-row-label{font-size:14px;color:var(--color-text-secondary);min-width:72px;flex-shrink:0}
+.detail-row-val{font-size:14px;color:var(--color-text-primary);flex:1;word-break:break-all}
+.map-btn{display:flex;align-items:center;gap:8px;margin:0 16px 12px;padding:12px 14px;background:rgba(29,158,117,0.12);border-radius:var(--r-sm);cursor:pointer;border:none;font-family:inherit;font-size:14px;font-weight:500;color:#0F6E56;width:calc(100% - 32px);transition:background 0.15s}
+.map-btn:hover{background:rgba(29,158,117,0.2)}
+.back-btn{background:none;border:none;cursor:pointer;color:var(--brown-600);font-size:15px;padding:4px 8px;font-family:inherit;display:flex;align-items:center;gap:4px}
+.sort-modal{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.sort-sheet{background:var(--color-background-primary);border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:8px 0 32px}
+.sort-option{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;font-size:16px;cursor:pointer;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sort-option:hover{background:var(--color-background-secondary)}
+.sort-option.active{color:var(--brown-600);font-weight:500}
+.sort-cancel{padding:14px 20px;font-size:16px;color:var(--color-text-secondary);text-align:center;cursor:pointer;font-weight:500;width:100%;background:none;border:none;font-family:inherit}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--color-border-tertiary);border-top-color:var(--brown-600);border-radius:50%;animation:spin 0.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loc-btn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--brown-600);background:none;border:none;cursor:pointer;font-family:inherit;padding:4px 0}
+.loc-btn:hover{text-decoration:underline}
+.context-menu{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r-sm);box-shadow:0 4px 16px rgba(0,0,0,0.12);z-index:50;min-width:120px;overflow:hidden}
+.context-item{display:flex;align-items:center;gap:8px;padding:11px 14px;font-size:14px;cursor:pointer;border-bottom:0.5px solid var(--color-border-tertiary)}
+.context-item:last-child{border-bottom:none}
+.context-item:hover{background:var(--color-background-secondary)}
+.context-item.danger{color:var(--color-text-danger)}
+</style>
+<h2 class="sr-only">コーヒー日記 — コーヒーの記録を管理するアプリ</h2>
+<div class="app" id="app">
+  <div id="view-list">
+    <div class="nav">
+      <div class="nav-row">
+        <div>
+          <div class="nav-title">☕ コーヒー日記</div>
+        </div>
+        <div class="nav-btns">
+          <button class="icon-btn" onclick="openSort()" title="並び替え"><i class="ti ti-arrows-sort" aria-hidden="true"></i></button>
+          <button class="icon-btn" onclick="openAdd()" title="追加"><i class="ti ti-plus" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="list" id="record-list"></div>
+    <div class="sort-bar"><div class="sort-pill" id="sort-pill"></div></div>
+  </div>
+
+  <div id="view-detail" style="display:none;flex-direction:column;flex:1"></div>
+</div>
+
+<div id="modal-add" style="display:none" class="modal-bg">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-nav">
+      <button class="modal-cancel" onclick="closeAdd()">キャンセル</button>
+      <span class="modal-title" id="form-title">新しい記録</span>
+      <button class="modal-save" id="save-btn" onclick="saveRecord()">保存</button>
+    </div>
+    <div class="photo-section">
+      <input type="file" id="photo-input" accept="image/*" multiple style="display:none" onchange="handlePhotos(event)">
+      <button class="photo-picker-btn" onclick="document.getElementById('photo-input').click()">
+        <i class="ti ti-photo-plus" aria-hidden="true"></i> 写真を選択（複数可）
+      </button>
+      <div class="photos-preview" id="photos-preview"></div>
+      <div class="status-footer" id="status-footer"></div>
+    </div>
+    <div class="form-section">
+      <div class="section-title">豆の情報</div>
+      <div class="form-row">
+        <span class="form-label">豆の種類</span>
+        <input class="form-input" id="f-bean" placeholder="例：エチオピア イルガチェフェ">
+      </div>
+      <div class="form-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div style="display:flex;align-items:center;width:100%;justify-content:space-between">
+          <span class="form-label">焙煎度</span>
+          <span id="roast-label" style="font-size:15px;color:var(--color-text-primary)">中煎り</span>
+        </div>
+        <div class="roast-bar" id="roast-bar" style="width:100%"></div>
+      </div>
+      <div class="form-row">
+        <span class="form-label">製法</span>
+        <select class="form-select" id="f-process" onchange="onProcessChange()">
+          <option value="unknown">不明・未入力</option>
+          <option value="washed">ウォッシュド</option>
+          <option value="natural">ナチュラル</option>
+          <option value="honey">ハニー</option>
+          <option value="wetHulled">スマトラ式</option>
+          <option value="anaerobic">アナエロビック</option>
+          <option value="custom">その他</option>
+        </select>
+      </div>
+      <div class="form-row" id="custom-process-row" style="display:none">
+        <span class="form-label">製法詳細</span>
+        <input class="form-input" id="f-custom-process" placeholder="例：Washed anaerobic">
+      </div>
+      <div class="form-toggle form-row">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i class="ti ti-drop" id="latte-icon" style="color:var(--color-border-secondary);font-size:18px" aria-hidden="true"></i>
+          <span style="font-size:15px;color:var(--color-text-secondary)">ラテ</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="f-latte" onchange="onLatteChange()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="section-title">基本情報</div>
+      <div class="form-row">
+        <span class="form-label">飲んだ日時</span>
+        <input class="form-input" type="datetime-local" id="f-date" style="text-align:right">
+      </div>
+      <div class="form-row">
+        <span class="form-label">カフェ名</span>
+        <input class="form-input" id="f-place" placeholder="カフェ名・場所">
+      </div>
+      <div id="cafe-candidates-section" style="display:none;padding:0 0 8px"></div>
+      <div class="form-row">
+        <span class="form-label">URL</span>
+        <input class="form-input" id="f-url" type="url" placeholder="https://...">
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="section-title">評価</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0">
+        <span style="font-size:15px;color:var(--color-text-secondary)">評価</span>
+        <div class="star-interactive" id="star-input"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="section-title">メモ</div>
+      <textarea id="f-memo" style="width:100%;min-height:80px;background:none;border:none;font-size:15px;color:var(--color-text-primary);outline:none;font-family:inherit;resize:vertical;padding:8px 0" placeholder="メモを入力..."></textarea>
+    </div>
+  </div>
+</div>
+
+<div id="sort-modal" style="display:none" class="sort-modal" onclick="if(event.target===this)closeSortModal()">
+  <div class="sort-sheet" id="sort-sheet"></div>
+</div>
+
+<script>
+const GOOGLE_API_KEY = 'AIzaSyD0296A6pJoGAWI1cJDZclgL4uAHlKKrb8';
+
+const ROASTS = [
+  {key:'light',label:'浅煎り',color:'#D4A76A'},
+  {key:'lightMedium',label:'中浅煎り',color:'#B8854A'},
+  {key:'medium',label:'中煎り',color:'#956030'},
+  {key:'mediumDark',label:'中深煎り',color:'#6B3E20'},
+  {key:'dark',label:'深煎り',color:'#402008'},
+];
+const PROCESS_LABELS = {unknown:'',washed:'ウォッシュド',natural:'ナチュラル',honey:'ハニー',wetHulled:'スマトラ式',anaerobic:'アナエロビック',custom:'その他'};
+const SORT_OPTIONS = [
+  {key:'registeredDate_desc',label:'登録日（降順）'},
+  {key:'registeredDate_asc',label:'登録日（昇順）'},
+  {key:'drinkDate_desc',label:'飲んだ日付（降順）'},
+  {key:'drinkDate_asc',label:'飲んだ日付（昇順）'},
+  {key:'rating_desc',label:'レート（降順）'},
+  {key:'rating_asc',label:'レート（昇順）'},
+];
+
+let DB;
+let records = [];
+let filterDrink = 'all';
+let sortMode = 'registeredDate_desc';
+let editingId = null;
+let formPhotos = [];
+let formRating = 3;
+let formRoast = 'medium';
+let cafeCandidates = [];
+let contextOpenId = null;
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    const req = indexedDB.open('CoffeeDiaryDB',2);
+    req.onupgradeneeded = e=>{
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains('records')) db.createObjectStore('records',{keyPath:'id'});
+      if(!db.objectStoreNames.contains('photos')) db.createObjectStore('photos',{keyPath:'id'});
+    };
+    req.onsuccess = e=>{res(e.target.result)};
+    req.onerror = ()=>rej(req.error);
+  });
+}
+function dbGetAll(store){
+  return new Promise((res,rej)=>{
+    const tx=DB.transaction(store,'readonly');
+    const req=tx.objectStore(store).getAll();
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+function dbPut(store,val){
+  return new Promise((res,rej)=>{
+    const tx=DB.transaction(store,'readwrite');
+    const req=tx.objectStore(store).put(val);
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+function dbDelete(store,key){
+  return new Promise((res,rej)=>{
+    const tx=DB.transaction(store,'readwrite');
+    const req=tx.objectStore(store).delete(key);
+    req.onsuccess=()=>res();
+    req.onerror=()=>rej(req.error);
+  });
+}
+function dbGet(store,key){
+  return new Promise((res,rej)=>{
+    const tx=DB.transaction(store,'readonly');
+    const req=tx.objectStore(store).get(key);
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+
+function roastColor(k){return(ROASTS.find(r=>r.key===k)||ROASTS[2]).color}
+function roastLabel(k){return(ROASTS.find(r=>r.key===k)||ROASTS[2]).label}
+function processDisplay(r){
+  if(!r.processingMethod||r.processingMethod==='unknown') return '';
+  if(r.processingMethod==='custom') return r.customProcessingMethod||'その他';
+  return PROCESS_LABELS[r.processingMethod]||'';
+}
+function formatDate(iso,timeOnly=false){
+  if(!iso) return '';
+  const d=new Date(iso);
+  const w=['日','月','火','水','木','金','土'];
+  if(timeOnly) return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${w[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${w[d.getDay()]})`;
+}
+function starsHtml(n,size=11){
+  return Array.from({length:5},(_,i)=>`<span class="star ${i<n?'on':'off'}" style="font-size:${size}px">${i<n?'★':'☆'}</span>`).join('');
+}
+
+function getSorted(){
+  let list=[...records];
+  if(filterDrink!=='all') list=list.filter(r=>r.drinkType===filterDrink);
+  const [key,dir]=sortMode.split('_');
+  list.sort((a,b)=>{
+    let va,vb;
+    if(key==='rating'){va=a.rating;vb=b.rating;}
+    else if(key==='drinkDate'){va=new Date(a.date);vb=new Date(b.date);}
+    else{va=new Date(a.registeredDate);vb=new Date(b.registeredDate);}
+    return dir==='desc'?(va>vb?-1:1):(va<vb?-1:1);
+  });
+  return list;
+}
+
+function renderFilterBar(){
+  const bar=document.getElementById('filter-bar');
+  const opts=[{k:'all',label:'すべて',icon:'ti-list'},{k:'black',label:'ブラック',icon:'ti-cup'},{k:'latte',label:'ラテ',icon:'ti-droplet'}];
+  bar.innerHTML=opts.map(o=>`<div class="chip ${filterDrink===o.k?'active':''}" onclick="setFilter('${o.k}')"><i class="ti ${o.icon}" aria-hidden="true"></i>${o.label}</div>`).join('');
+}
+function setFilter(k){filterDrink=k;renderFilterBar();renderList();}
+
+function renderList(){
+  const list=document.getElementById('record-list');
+  const sorted=getSorted();
+  const pill=document.getElementById('sort-pill');
+  const sl=SORT_OPTIONS.find(s=>s.key===sortMode);
+  pill.innerHTML=`<i class="ti ti-arrows-sort" aria-hidden="true" style="font-size:12px"></i>${sl?sl.label:''}`;
+  if(!sorted.length){
+    list.innerHTML=`<div class="empty"><i class="ti ti-cup" aria-hidden="true"></i><p>${filterDrink==='all'?'まだ記録がありません':`${filterDrink==='black'?'ブラック':'ラテ'}の記録がありません`}</p>${filterDrink==='all'?'<small>右上の＋ボタンで追加しましょう</small>':''}</div>`;
+    return;
+  }
+  list.innerHTML='';
+  sorted.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='record-row';
+    div.dataset.id=r.id;
+    const pd=processDisplay(r);
+    const isLatte=r.drinkType==='latte';
+    div.innerHTML=`
+      <div class="thumb" style="background:${roastColor(r.roastLevel)}">
+        ${r.photoIds&&r.photoIds.length?`<img id="thumb-${r.id}" src="" alt="写真">${r.photoIds.length>1?`<span class="photo-count">+${r.photoIds.length-1}</span>`:''}`
+        :`<div class="thumb-placeholder"><i class="ti ti-cup" aria-hidden="true"></i></div>`}
+      </div>
+      <div class="record-info">
+        <div class="record-top">
+          <span class="record-place">${r.place||'場所未設定'}</span>
+          <span class="badge ${isLatte?'badge-drink-latte':'badge-drink-black'}">${isLatte?'ラテ':'ブラック'}</span>
+        </div>
+        <div class="record-mid">
+          ${r.beanType?`<span class="record-bean">${r.beanType}</span>`:''}
+          <span class="badge badge-roast" style="background:${roastColor(r.roastLevel)}22;color:${roastColor(r.roastLevel)}">${roastLabel(r.roastLevel)}</span>
+          ${pd?`<span class="badge badge-process">${pd}</span>`:''}
+        </div>
+        <div class="record-bot">
+          <div class="stars">${starsHtml(r.rating)}</div>
+          <span class="date-text">${formatDate(r.date)}</span>
+        </div>
+      </div>
+      <i class="ti ti-chevron-right chevron" aria-hidden="true"></i>
+    `;
+    div.addEventListener('click',()=>openDetail(r.id));
+    div.addEventListener('contextmenu',e=>{e.preventDefault();showContext(e,r.id);});
+    div.addEventListener('touchstart',()=>{const t=setTimeout(()=>showContext(null,r.id),600);div.addEventListener('touchend',()=>clearTimeout(t),{once:true});},{passive:true});
+    list.appendChild(div);
+    if(r.photoIds&&r.photoIds.length){
+      dbGet('photos',r.photoIds[0]).then(p=>{
+        if(p){const el=document.getElementById(`thumb-${r.id}`);if(el)el.src=p.data;}
+      });
+    }
+  });
+}
+
+function showContext(e,id){
+  document.querySelectorAll('.context-menu').forEach(el=>el.remove());
+  contextOpenId=id;
+  const menu=document.createElement('div');
+  menu.className='context-menu';
+  menu.innerHTML=`
+    <div class="context-item" onclick="openEdit('${id}')"><i class="ti ti-pencil" aria-hidden="true"></i>編集</div>
+    <div class="context-item danger" onclick="deleteRecord('${id}')"><i class="ti ti-trash" aria-hidden="true"></i>削除</div>
+  `;
+  const row=document.querySelector(`.record-row[data-id="${id}"]`);
+  if(row){row.style.position='relative';row.appendChild(menu);}
+  document.addEventListener('click',()=>{menu.remove();contextOpenId=null;},{once:true});
+}
+
+async function deleteRecord(id){
+  const r=records.find(x=>x.id===id);
+  if(!r||!confirm('この記録を削除しますか？')) return;
+  if(r.photoIds) for(const pid of r.photoIds) await dbDelete('photos',pid);
+  await dbDelete('records',id);
+  records=records.filter(x=>x.id!==id);
+  renderList();
+}
+
+async function openDetail(id){
+  const r=records.find(x=>x.id===id);
+  if(!r) return;
+  const vList=document.getElementById('view-list');
+  const vDetail=document.getElementById('view-detail');
+  vList.style.display='none';
+  vDetail.style.display='flex';
+  const pd=processDisplay(r);
+  const isLatte=r.drinkType==='latte';
+  let photosHtml='';
+  if(r.photoIds&&r.photoIds.length){
+    const photos=await Promise.all(r.photoIds.map(pid=>dbGet('photos',pid)));
+    photosHtml=`<div class="detail-photos"><img class="detail-photo" src="${photos[0]?.data||''}" alt="写真"></div>
+    ${r.photoIds.length>1?`<p style="text-align:center;font-size:12px;color:var(--color-text-secondary);padding:4px">1 / ${r.photoIds.length}</p>`:''}`;
+  }
+  const mapsQuery=encodeURIComponent(r.place||r.beanType||'コーヒー');
+  vDetail.innerHTML=`
+    <div style="background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10">
+      <button class="back-btn" onclick="closeDetail()"><i class="ti ti-chevron-left" aria-hidden="true"></i>戻る</button>
+      <span style="font-size:17px;font-weight:600;flex:1;text-align:center">詳細</span>
+      <button class="icon-btn" onclick="openEdit('${r.id}')"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+    </div>
+    <div style="flex:1;overflow-y:auto">
+      ${photosHtml}
+      <div class="detail-header">
+        <div class="detail-bean">${r.beanType||'豆の種類未設定'}</div>
+        <div class="detail-badges">
+          <span class="badge ${isLatte?'badge-drink-latte':'badge-drink-black'}" style="font-size:13px;padding:4px 10px">${isLatte?'ラテ':'ブラック'}</span>
+          <span class="badge badge-roast" style="background:${roastColor(r.roastLevel)}22;color:${roastColor(r.roastLevel)};font-size:13px;padding:4px 10px">${roastLabel(r.roastLevel)}</span>
+          ${pd?`<span class="badge badge-process" style="font-size:13px;padding:4px 10px">${pd}</span>`:''}
+          <div class="stars">${starsHtml(r.rating,16)}</div>
+        </div>
+      </div>
+      ${r.place?`<button class="map-btn" onclick="openLink('https://maps.google.com/?q=${mapsQuery}')"><i class="ti ti-map-pin" aria-hidden="true"></i>Googleマップで開く<i class="ti ti-external-link" style="margin-left:auto;font-size:13px" aria-hidden="true"></i></button>`:''}
+      <div class="detail-section">
+        <div class="detail-row"><span class="detail-row-label">場所</span><span class="detail-row-val">${r.place||'ー'}</span></div>
+        <div class="detail-row"><span class="detail-row-label">飲んだ日</span><span class="detail-row-val">${formatDate(r.date,true)}</span></div>
+        <div class="detail-row"><span class="detail-row-label">登録日</span><span class="detail-row-val">${formatDate(r.registeredDate,true)}</span></div>
+        ${r.memo?`<div class="detail-row"><span class="detail-row-label">メモ</span><span class="detail-row-val">${r.memo}</span></div>`:''}
+      </div>
+    </div>
+  `;
+}
+function closeDetail(){
+  document.getElementById('view-list').style.display='';
+  document.getElementById('view-detail').style.display='none';
+}
+
+function buildRoastBar(){
+  const bar=document.getElementById('roast-bar');
+  bar.innerHTML=ROASTS.map((r,i)=>`<div class="roast-seg ${formRoast===r.key?'selected':''}" style="background:${r.color}" onclick="selectRoast('${r.key}')" title="${r.label}"></div>`).join('');
+}
+function selectRoast(k){
+  formRoast=k;
+  document.getElementById('roast-label').textContent=roastLabel(k);
+  buildRoastBar();
+}
+function buildStarInput(){
+  const el=document.getElementById('star-input');
+  el.innerHTML=Array.from({length:5},(_,i)=>`<button class="star-btn" onclick="setRating(${i+1})" aria-label="${i+1}星">${i<formRating?'★':'☆'}</button>`).join('');
+}
+function setRating(n){formRating=n;buildStarInput();}
+function onProcessChange(){
+  const v=document.getElementById('f-process').value;
+  document.getElementById('custom-process-row').style.display=v==='custom'?'flex':'none';
+}
+function onLatteChange(){
+  const on=document.getElementById('f-latte').checked;
+  document.getElementById('latte-icon').style.color=on?'var(--latte)':'var(--color-border-secondary)';
+}
+
+function openAdd(){
+  editingId=null;
+  formPhotos=[];formRating=3;formRoast='medium';cafeCandidates=[];
+  document.getElementById('form-title').textContent='新しい記録';
+  document.getElementById('f-bean').value='';
+  document.getElementById('f-process').value='unknown';
+  document.getElementById('f-custom-process').value='';
+  document.getElementById('custom-process-row').style.display='none';
+  document.getElementById('f-latte').checked=false;
+  document.getElementById('latte-icon').style.color='var(--color-border-secondary)';
+  const now=new Date();
+  document.getElementById('f-date').value=now.toISOString().slice(0,16);
+  document.getElementById('f-place').value='';
+  document.getElementById('f-url').value='';
+  document.getElementById('f-memo').value='';
+  document.getElementById('photos-preview').innerHTML='';
+  document.getElementById('status-footer').innerHTML='';
+  document.getElementById('cafe-candidates-section').style.display='none';
+  document.getElementById('photo-input').value='';
+  buildRoastBar();buildStarInput();
+  document.getElementById('modal-add').style.display='flex';
+}
+
+async function openEdit(id){
+  const r=records.find(x=>x.id===id);
+  if(!r) return;
+  editingId=id;
+  formRating=r.rating;formRoast=r.roastLevel;cafeCandidates=[];
+  document.getElementById('form-title').textContent='記録を編集';
+  document.getElementById('f-bean').value=r.beanType||'';
+  document.getElementById('f-process').value=r.processingMethod||'unknown';
+  document.getElementById('f-custom-process').value=r.customProcessingMethod||'';
+  document.getElementById('custom-process-row').style.display=r.processingMethod==='custom'?'flex':'none';
+  const isLatte=r.drinkType==='latte';
+  document.getElementById('f-latte').checked=isLatte;
+  document.getElementById('latte-icon').style.color=isLatte?'var(--latte)':'var(--color-border-secondary)';
+  const d=new Date(r.date);
+  document.getElementById('f-date').value=d.toISOString().slice(0,16);
+  document.getElementById('f-place').value=r.place||'';
+  document.getElementById('f-url').value=r.url||'';
+  document.getElementById('f-memo').value=r.memo||'';
+  document.getElementById('status-footer').innerHTML='';
+  document.getElementById('cafe-candidates-section').style.display='none';
+  formPhotos=[];
+  const preview=document.getElementById('photos-preview');preview.innerHTML='';
+  if(r.photoIds&&r.photoIds.length){
+    for(const pid of r.photoIds){
+      const p=await dbGet('photos',pid);
+      if(p){formPhotos.push({id:pid,data:p.data,existing:true});addPhotoThumb(p.data,formPhotos.length-1);}
+    }
+  }
+  document.getElementById('photo-input').value='';
+  buildRoastBar();buildStarInput();
+  document.getElementById('modal-add').style.display='flex';
+  closeDetail();
+}
+
+function closeAdd(){document.getElementById('modal-add').style.display='none';}
+
+async function handlePhotos(e){
+  const files=[...e.target.files];
+  if(!files.length) return;
+  setStatus('<span class="spinner"></span> 読み込み中...');
+  for(const file of files){
+    const data=await fileToDataURL(file);
+    const id='photo_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+    formPhotos.push({id,data,existing:false});
+    addPhotoThumb(data,formPhotos.length-1);
+    const exif=await readExif(file);
+    if(exif.date){document.getElementById('f-date').value=exif.date;setStatus('<i class="ti ti-sparkles" style="color:var(--brown-600)"></i> 撮影日時を自動入力しました');}
+    if(exif.lat&&exif.lon) fetchCafes(exif.lat,exif.lon);
+  }
+}
+function addPhotoThumb(data,idx){
+  const preview=document.getElementById('photos-preview');
+  const div=document.createElement('div');div.className='photo-thumb';div.dataset.idx=idx;
+  div.innerHTML=`<img src="${data}" alt="写真"><button class="photo-remove" onclick="removePhoto(${idx})" aria-label="削除"><i class="ti ti-x" aria-hidden="true"></i></button>`;
+  preview.appendChild(div);
+}
+function removePhoto(idx){
+  formPhotos[idx]=null;
+  document.querySelectorAll('.photo-thumb').forEach(el=>{if(parseInt(el.dataset.idx)===idx)el.remove();});
+}
+function setStatus(html){document.getElementById('status-footer').innerHTML=html;}
+
+function fileToDataURL(file){
+  return new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(file);});
+}
+function readExif(file){
+  return new Promise(res=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const view=new DataView(e.target.result);
+      const result={date:null,lat:null,lon:null};
+      try{
+        if(view.getUint16(0,false)!==0xFFD8){res(result);return;}
+        let offset=2;
+        while(offset<view.byteLength-2){
+          const marker=view.getUint16(offset,false);offset+=2;
+          if(marker===0xFFE1){
+            const len=view.getUint16(offset,false);
+            const exifData=new DataView(view.buffer,offset+2,len-2);
+            const exifStr=String.fromCharCode(...new Uint8Array(view.buffer,offset+2,Math.min(6,len-2)));
+            if(exifStr.startsWith('Exif')){
+              const le=exifData.getUint16(6,false)===0x4949;
+              const ifdOffset=exifData.getUint32(10,le)+6;
+              const count=exifData.getUint16(ifdOffset,le);
+              for(let i=0;i<count;i++){
+                const tag=exifData.getUint16(ifdOffset+2+i*12,le);
+                if(tag===0x0132||tag===0x9003){
+                  const strOffset=ifdOffset+2+i*12+8;
+                  let s='';
+                  for(let j=0;j<19;j++) s+=String.fromCharCode(exifData.getUint8(strOffset+j));
+                  const m=s.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+                  if(m) result.date=`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`;
+                }
+              }
+            }
+            break;
+          } else {offset+=view.getUint16(offset,false);}
+        }
+      }catch(err){}
+      res(result);
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function fetchCafes(lat,lon){
+  setStatus('<span class="spinner"></span> カフェ情報を取得中...');
+  try{
+    const url=`https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lon}&rankby=distance&type=cafe&key=${GOOGLE_API_KEY}`;
+    const res=await fetch(url);
+    const data=await res.json();
+    if(data.results&&data.results.length){
+      cafeCandidates=data.results.slice(0,5).map(r=>{
+        let dist='';
+        if(r.geometry?.location){
+          const m=Math.round(getDistance(lat,lon,r.geometry.location.lat,r.geometry.location.lng));
+          dist=m<1000?`${m}m`:`${(m/1000).toFixed(1)}km`;
+        }
+        const q=encodeURIComponent(`${r.name} ${r.vicinity||''}`);
+        return{name:r.name,address:r.vicinity||'',mapsURL:`https://maps.google.com/?q=${q}`,distance:dist};
+      });
+      renderCafeCandidates();
+      setStatus('<i class="ti ti-sparkles" style="color:var(--brown-600)"></i> 撮影日時・カフェ情報を取得しました');
+    } else { setStatus('カフェ情報が見つかりませんでした'); }
+  }catch(err){ setStatus('カフェ情報の取得に失敗しました'); }
+}
+function getDistance(la1,lo1,la2,lo2){
+  const R=6371000,r=Math.PI/180;
+  const dLa=(la2-la1)*r,dLo=(lo2-lo1)*r;
+  const a=Math.sin(dLa/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin(dLo/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function renderCafeCandidates(){
+  const sec=document.getElementById('cafe-candidates-section');
+  sec.style.display='block';
+  sec.innerHTML=`<div style="padding:8px 16px 4px;font-size:13px;font-weight:500;color:var(--color-text-secondary)">近くのカフェ</div>
+  <div class="cafe-list">${cafeCandidates.map((c,i)=>`
+    <div class="cafe-item" onclick="selectCafe(${i})">
+      <i class="ti ti-map-pin" style="color:var(--brown-600);font-size:20px;flex-shrink:0" aria-hidden="true"></i>
+      <div style="flex:1;min-width:0"><div class="cafe-name">${c.name}</div><div class="cafe-addr">${c.address}</div></div>
+      <span class="cafe-dist">${c.distance}</span>
+    </div>`).join('')}
+  </div>`;
+}
+function selectCafe(i){
+  const c=cafeCandidates[i];
+  document.getElementById('f-place').value=c.name;
+  document.getElementById('f-url').value=c.mapsURL;
+  document.getElementById('cafe-candidates-section').style.display='none';
+}
+
+async function refetchLocation(){
+  const input=document.getElementById('photo-input');
+  if(!input.files||!input.files.length){setStatus('写真を選択し直してください');return;}
+  const exif=await readExif(input.files[0]);
+  if(exif.lat&&exif.lon) fetchCafes(exif.lat,exif.lon);
+  else setStatus('位置情報が見つかりませんでした');
+}
+
+async function saveRecord(){
+  const photos=formPhotos.filter(Boolean);
+  const photoIds=[];
+  for(const p of photos){
+    if(!p.existing) await dbPut('photos',{id:p.id,data:p.data});
+    photoIds.push(p.id);
+  }
+  const now=new Date().toISOString();
+  if(editingId){
+    const old=records.find(x=>x.id===editingId);
+    if(old&&old.photoIds){
+      for(const pid of old.photoIds){
+        if(!photoIds.includes(pid)) await dbDelete('photos',pid);
+      }
+    }
+    const updated={
+      id:editingId,
+      registeredDate:old?.registeredDate||now,
+      date:document.getElementById('f-date').value||now,
+      beanType:document.getElementById('f-bean').value,
+      roastLevel:formRoast,
+      processingMethod:document.getElementById('f-process').value,
+      customProcessingMethod:document.getElementById('f-custom-process').value,
+      drinkType:document.getElementById('f-latte').checked?'latte':'black',
+      place:document.getElementById('f-place').value,
+      url:document.getElementById('f-url').value,
+      rating:formRating,
+      memo:document.getElementById('f-memo').value,
+      photoIds,
+    };
+    await dbPut('records',updated);
+    records=records.map(x=>x.id===editingId?updated:x);
+  } else {
+    const rec={
+      id:'rec_'+Date.now()+'_'+Math.random().toString(36).slice(2),
+      registeredDate:now,
+      date:document.getElementById('f-date').value||now,
+      beanType:document.getElementById('f-bean').value,
+      roastLevel:formRoast,
+      processingMethod:document.getElementById('f-process').value,
+      customProcessingMethod:document.getElementById('f-custom-process').value,
+      drinkType:document.getElementById('f-latte').checked?'latte':'black',
+      place:document.getElementById('f-place').value,
+      url:document.getElementById('f-url').value,
+      rating:formRating,
+      memo:document.getElementById('f-memo').value,
+      photoIds,
+    };
+    await dbPut('records',rec);
+    records.push(rec);
+  }
+  closeAdd();renderList();
+}
+
+function openSort(){document.getElementById('sort-modal').style.display='flex';renderSortSheet();}
+function closeSortModal(){document.getElementById('sort-modal').style.display='none';}
+function renderSortSheet(){
+  const sheet=document.getElementById('sort-sheet');
+  sheet.innerHTML=`<div style="text-align:center;padding:14px;font-size:17px;font-weight:600;border-bottom:0.5px solid var(--color-border-tertiary)">並び替え</div>
+  ${SORT_OPTIONS.map(o=>`<div class="sort-option ${sortMode===o.key?'active':''}" onclick="setSort('${o.key}')">
+    ${o.label}${sortMode===o.key?'<i class="ti ti-check" style="font-size:16px" aria-hidden="true"></i>':''}
+  </div>`).join('')}
+  <button class="sort-cancel" onclick="closeSortModal()">キャンセル</button>`;
+}
+function setSort(k){sortMode=k;closeSortModal();renderList();}
+
+async function init(){
+  DB=await openDB();
+  records=await dbGetAll('records');
+  renderFilterBar();renderList();
+}
+init();
+</script>
